@@ -132,7 +132,6 @@ streamableHttpRouter.get(
 
     try {
       logger.info(`Looking up existing session: ${sessionId}`);
-      logger.info(`Available sessions:`, sessionManager.getSessionIds());
 
       const transport = sessionManager.getSession(sessionId);
       if (!transport) {
@@ -241,7 +240,6 @@ streamableHttpRouter.post(
           `Public Endpoint Client <-> Proxy sessionId: ${newSessionId} for endpoint ${endpointName} -> namespace ${namespaceUuid}`,
         );
         logger.info(`Stored transport for sessionId: ${newSessionId}`);
-        logger.info(`Current stored sessions:`, sessionManager.getSessionIds());
         logger.info(
           `Total active sessions: ${sessionManager.getSessionCount()}`,
         );
@@ -270,17 +268,13 @@ streamableHttpRouter.post(
       // logger.info(
       //   `Received POST message for public endpoint ${endpointName} -> namespace ${namespaceUuid} sessionId ${sessionId}`,
       // );
-      logger.info(`Available session IDs:`, sessionManager.getSessionIds());
-      logger.info(`Looking for sessionId: ${sessionId}`);
       try {
         logger.info(`Looking up existing session: ${sessionId}`);
-        logger.info(`Available sessions:`, sessionManager.getSessionIds());
 
         const transport = sessionManager.getSession(sessionId);
         if (!transport) {
           logger.error(
-            `Transport not found for sessionId ${sessionId}. Available sessions:`,
-            sessionManager.getSessionIds(),
+            `Transport not found for sessionId ${sessionId}. Open sessions: ${sessionManager.getSessionCount()}`,
           );
           res.status(404).json({
             error: "Session not found",
@@ -328,19 +322,13 @@ streamableHttpRouter.delete(
     if (sessionId) {
       try {
         logger.info(`Starting cleanup for session ${sessionId}`);
-        logger.info(
-          `Available sessions before cleanup:`,
-          sessionManager.getSessionIds(),
-        );
-
         await cleanupSession(sessionId);
 
         logger.info(
           `Public endpoint session ${sessionId} cleaned up successfully`,
         );
         logger.info(
-          `Available sessions after cleanup:`,
-          sessionManager.getSessionIds(),
+          `Open sessions after cleanup: ${sessionManager.getSessionCount()}`,
         );
 
         res.status(200).json({
